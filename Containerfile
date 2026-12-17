@@ -87,6 +87,7 @@ RUN ARCH=$(uname -m); \
         open-vm-tools \
         open-vm-tools-desktop \
         parted \
+        patterns-base-x11 \
         patterns-lxqt-lxqt \
         pcmanfm-qt \
         podman \
@@ -104,6 +105,7 @@ RUN ARCH=$(uname -m); \
         squashfs \
         sudo \
         swaybg \
+        swaylock \
         syncthing \
         systemd \
         tar \
@@ -118,6 +120,7 @@ RUN ARCH=$(uname -m); \
         wl-clipboard \
         wlr-randr \
         wqy-microhei-fonts \
+        xf86-video-vmware \
         xorriso \
         xterm-resize \
         xwayland && \
@@ -166,7 +169,7 @@ mkdir -p "$PERSISTENT_HOME/.config/lxqt"\n\
 mkdir -p "$PERSISTENT_ROOT"\n\
 cp -a /etc/skel/. "$PERSISTENT_HOME/" || true\n\
 printf "[General]\\n\
-window_manager=labwc\\n\
+window_manager=openbox\\n\
 leave_confirmation=true\\n\
 \\n\
 [Wayland]\\n\
