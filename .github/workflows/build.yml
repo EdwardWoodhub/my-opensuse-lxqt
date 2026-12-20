@@ -21,6 +21,7 @@ env:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    timeout-minutes: 120  # Job级别的时间限制
     permissions:
       contents: write       # 创建 Release 及上传大文件附件必需权限
       packages: write       # 推送 GHCR 容器镜像必需权限
