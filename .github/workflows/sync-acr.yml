@@ -1,0 +1,21 @@
+name: Sync GHCR to Aliyun ACR
+
+on:
+  workflow_run:
+    workflows: ["Build LXQt OS Based On openSUSE and Publish ISO"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  sync-to-acr:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    permissions:
+      packages: read
+      contents: write
+    uses: EdwardWoodhub/.github/.github/workflows/sync-ghcr-to-acr_v2.yml@main
+    with:
+      oci_image_name: my-opensuse-lxqt-vm
+      timeout_minutes: 90
+      update_latest_release: true
+    secrets: inherit
