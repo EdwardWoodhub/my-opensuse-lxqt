@@ -150,53 +150,5 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      # =========================================================================
-      # 5. 末尾：登录并同步镜像到阿里云 ACR
-      # =========================================================================
-      - name: Log in to Aliyun ACR
-        if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
-        uses: docker/login-action@v3
-        with:
-          registry: ${{ secrets.ALIYUN_ACR_REGISTRY }}
-          username: ${{ secrets.ALIYUN_ACR_USERNAME }}
-          password: ${{ secrets.ALIYUN_ACR_PASSWORD }}
-
-      - name: Push Image to Aliyun ACR
-        if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
-        env:
-          FULL_IMAGE_NAME: ${{ env.FULL_IMAGE_NAME }}
-          OCI_IMAGE_NAME: ${{ env.OCI_IMAGE_NAME }}
-          RELEASE_TAG: ${{ env.RELEASE_TAG }}
-          ACR_REGISTRY: ${{ secrets.ALIYUN_ACR_REGISTRY }}
-          ACR_NAMESPACE: ${{ secrets.ALIYUN_ACR_NAMESPACE }}
-        run: |
-          set -e
-          # 检查必要密钥是否配置
-          if [ -z "$ACR_REGISTRY" ] || [ -z "$ACR_NAMESPACE" ]; then
-            echo "Error: ALIYUN_ACR_REGISTRY or ALIYUN_ACR_NAMESPACE secret is not set!"
-            exit 1
-          fi
-
-          # 构建完整镜像名
-          GHCR_TAG_IMAGE="${FULL_IMAGE_NAME}:${RELEASE_TAG}"
-          ALIYUN_TAG_IMAGE="${ACR_REGISTRY}/${ACR_NAMESPACE}/${OCI_IMAGE_NAME}:${RELEASE_TAG}"
-          ALIYUN_LATEST_IMAGE="${ACR_REGISTRY}/${ACR_NAMESPACE}/${OCI_IMAGE_NAME}:latest"
-
-          echo "GHCR Image Source: $GHCR_TAG_IMAGE"
-          echo "Aliyun Target Tag: $ALIYUN_TAG_IMAGE"
-
-          # 如果本地没有该镜像，兜底拉取一次
-          if ! docker image inspect "$GHCR_TAG_IMAGE" >/dev/null 2>&1; then
-            echo "Local image not found, pulling $GHCR_TAG_IMAGE ..."
-            docker pull "$GHCR_TAG_IMAGE"
-          fi
-
-          echo "Tagging images for Aliyun ACR ..."
-          docker tag "$GHCR_TAG_IMAGE" "$ALIYUN_TAG_IMAGE"
-          docker tag "$GHCR_TAG_IMAGE" "$ALIYUN_LATEST_IMAGE"
-
-          echo "Pushing to Aliyun ACR ..."
-          docker push "$ALIYUN_TAG_IMAGE"
-          docker push "$ALIYUN_LATEST_IMAGE"
-      
+            
       
